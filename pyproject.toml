@@ -1,0 +1,12 @@
+[project]
+name = "nginxlint"
+version = "0.1.0"
+description = "NginxLint - nginx.conf 흔한 설정 실수 점검기"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+nginxlint = "nginxlint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
