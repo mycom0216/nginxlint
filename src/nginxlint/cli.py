@@ -19,6 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--fail-on", choices=["info", "low", "medium", "high"], default=None)
     args = p.parse_args(argv)
 
+    # 읽기 실패와 점검에서 발견한 지적을 따로 다룬다. 입력 오류는 2, 설정한 심각도 이상의 지적은 1로 돌려줘 CI가 원인을 구분할 수 있다.
     results, io_error = [], False
     for name in args.files:
         try:

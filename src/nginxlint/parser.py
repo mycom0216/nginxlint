@@ -43,6 +43,7 @@ class Node:
         return out
 
 
+# 토큰의 종류·값·시작 행을 함께 보존한다. 규칙 결과가 실제 설정의 수정 위치를 가리킬 수 있도록 행 정보가 파서 트리까지 이어진다.
 def tokenize(text: str) -> list[tuple[str, str, int]]:
     toks: list[tuple[str, str, int]] = []
     i, line, n = 0, 1, len(text)
@@ -59,6 +60,7 @@ def tokenize(text: str) -> list[tuple[str, str, int]]:
         elif c in "{};":
             toks.append((c, c, line))
             i += 1
+        # 따옴표 안의 공백과 세미콜론은 구분자가 아니라 값의 일부다. 인용 문자열을 한 덩어리로 소비해야 지시문이 중간에서 끊기지 않는다.
         elif c in "'\"":
             quote, start, buf = c, line, []
             i += 1
@@ -83,11 +85,13 @@ def tokenize(text: str) -> list[tuple[str, str, int]]:
     return toks
 
 
+# 가상의 main 노드를 뿌리로 두고, 현재 열려 있는 블록을 스택 위에 유지한다. words는 구분자 하나를 만날 때까지 모은 지시문 이름과 인수다.
 def parse(text: str) -> Node:
     root = Node("main", [], 0, children=[])
     stack = [root]
     words: list[tuple[str, int]] = []
 
+    # 부모 참조와 자식 목록을 함께 채운다. 중복 서버를 같은 범위에 한정하거나 if가 location 안에 있는지 검사할 때 부모 방향 탐색을 쓴다.
     def attach(node: Node) -> None:
         node.parent = stack[-1]
         stack[-1].children.append(node)  # type: ignore[union-attr]
@@ -112,6 +116,7 @@ def parse(text: str) -> Node:
                 raise ParseError("'}' 앞에 ';' 누락", line)
             if len(stack) == 1:
                 raise ParseError("짝이 없는 '}'", line)
+            # 닫는 괄호는 가장 최근 블록 하나만 마무리한다. 루트는 실제 중괄호가 아니므로 검사에서 꺼내지 않는다.
             stack.pop()
     if words:
         raise ParseError("파일 끝에서 ';' 누락", words[0][1])

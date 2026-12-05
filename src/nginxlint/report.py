@@ -8,6 +8,7 @@ from .rules import HINTS, ORDER, Finding
 SEVERITIES = ("HIGH", "MEDIUM", "LOW", "INFO")
 
 
+# 파일별 지적 목록과 전체 심각도 집계를 분리한다. 지적이 없는 파일도 files에 남으므로 검사 대상에서 누락된 것과 구분된다.
 def build(results: list[tuple[str, list[Finding]]]) -> dict:
     findings = [f for _, fs in results for f in fs]
     by = {s: 0 for s in SEVERITIES}
@@ -42,6 +43,7 @@ def to_markdown(results: list[tuple[str, list[Finding]]]) -> str:
             lines += ["지적 없음", ""]
             continue
         lines += ["| 규칙 | 심각도 | 행 | 내용 | 조치 |", "|---|---|---|---|---|"]
+        # Markdown은 독자가 먼저 볼 높은 심각도를 앞에 배치하고, 같은 등급 내에서는 소스 행 순서로 보여준다.
         for f in sorted(fs, key=lambda x: (-ORDER[x.severity], x.line)):
             lines.append(f"| {f.rule_id} | {f.severity} | {f.line} | {f.message} | {HINTS[f.rule_id]} |")
         lines.append("")

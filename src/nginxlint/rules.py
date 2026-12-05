@@ -105,6 +105,7 @@ def check_tree(root: Node, file: str = "") -> list[Finding]:
         line = node_or_line if isinstance(node_or_line, int) else node_or_line.line
         f.append(Finding(rule, sev, line, msg, file))
 
+    # 트리를 한 번 순회해 공통 입력을 만들고, 전체 지시문과 server/http 블록을 분리한다. 이후 규칙은 텍스트 표현이 아니라 노드와 문맥을 본다.
     nodes = list(root.walk())
     servers = [n for n in nodes if n.name == "server" and n.is_block]
     http_blocks = [n for n in nodes if n.name == "http" and n.is_block]
@@ -132,6 +133,7 @@ def check_tree(root: Node, file: str = "") -> list[Finding]:
 
     # NG004 HTTP -> HTTPS 리다이렉트 없음
     info = {id(s): (_listens(s), _names(s)) for s in servers}
+    # 이름별 TLS server를 미리 찾아 두어, 80번 포트 블록을 검사할 때 같은 이름을 제공하는 별도 블록이 있는지 확인한다.
     ssl_by_name: dict[str, set[int]] = {}
     for s in servers:
         listens, names = info[id(s)]
@@ -189,6 +191,7 @@ def check_tree(root: Node, file: str = "") -> list[Finding]:
     groups: dict[int, list[Node]] = {}
     for s in servers:
         groups.setdefault(id(s.parent), []).append(s)
+    # 같은 부모 안에서만 (이름, 포트) 조합을 비교한다. 처음 등장한 블록을 남겨야 이후 지적이 일관된 참조 행을 표시한다.
     for group in groups.values():
         seen: dict[tuple[str, str], int] = {}  # (server_name, port) -> 처음 등장한 server 순번
         for j, b in enumerate(group):
@@ -216,6 +219,7 @@ def check_tree(root: Node, file: str = "") -> list[Finding]:
 def check_text(text: str, file: str = "") -> list[Finding]:
     try:
         root = parse(text)
+    # 트리 생성에 실패하면 개별 규칙 결과는 믿을 수 없다. 구문 오류 한 건만 돌려주어 추측성 지적이 연쇄적으로 생기지 않게 한다.
     except ParseError as e:
         return [Finding("NG000", "HIGH", e.line, f"구문 오류: {e.msg}", file)]
     return check_tree(root, file)
