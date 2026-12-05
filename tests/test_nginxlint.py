@@ -37,6 +37,7 @@ class TestParser(unittest.TestCase):
         self.assertEqual(server.direct("listen")[0].args, ["80"])
         self.assertEqual(server.direct("server_name")[0].line, 2)
 
+    # 따옴표 안 문자는 지시문과 블록을 나누는 구분자가 아니다. 토큰화에서 문맥을 놓치면 올바른 설정도 깨진다.
     def test_quoted_value_keeps_semicolon_and_braces(self):
         root = parse('add_header X "a;b{c}";')
         self.assertEqual(root.children[0].args, ["X", "a;b{c}"])
