@@ -86,6 +86,8 @@ def tokenize(text: str) -> list[tuple[str, str, int]]:
 
 
 # 가상의 main 노드를 뿌리로 두고, 현재 열려 있는 블록을 스택 위에 유지한다. words는 구분자 하나를 만날 때까지 모은 지시문 이름과 인수다.
+# 토큰화는 인용부호와 구분자를 읽는 단계이고, 파싱은 토큰으로 블록의 부모·자식 관계를 복원하는 단계입니다.
+# 같은 지시어라도 들어 있는 블록이 달라지면 의미가 달라질 수 있으므로 오류 위치와 트리 위치를 함께 봅니다.
 def parse(text: str) -> Node:
     root = Node("main", [], 0, children=[])
     stack = [root]
